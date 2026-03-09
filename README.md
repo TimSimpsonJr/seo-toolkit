@@ -1,60 +1,60 @@
 # SEO Toolkit
 
-A Claude Code plugin that covers the full SEO lifecycle: strategy and planning, site auditing, gap analysis, and content creation with brand voice integration.
+A Claude Code plugin that handles the entire SEO lifecycle: strategy, auditing, gap analysis, and content creation.
 
-It works with live URLs (via WebSearch/WebFetch), local codebases (reading and editing source files), and optionally Google Search Console for real ranking data. No framework opinions, no runtime dependencies for basic usage.
+Point it at a live URL or a local codebase. It'll figure out what needs fixing. If you've got Google Search Console hooked up, it can pull real ranking data and find keywords you're *almost* ranking for (positions 5-20, the "gap zone"). No framework opinions, no runtime deps for basic usage.
 
 ## What's Inside
 
-**5 Skills** that orchestrate multi-step SEO workflows:
+5 skills, 5 agents, 3 slash commands, 3 Python scripts. Here's the breakdown.
+
+**Skills** (these orchestrate the multi-step workflows):
 
 | Skill | What it does |
 |-------|-------------|
-| `seo-strategy` | Site planning, keyword universe mapping, content calendar creation |
-| `seo-audit` | Parallel agent dispatch for technical, content, and competitive analysis |
-| `seo-gap-analysis` | Striking-distance keyword identification using GSC data (positions 5-20) |
-| `seo-content` | SEO-optimized content creation with brand voice integration |
-| `seo-fundamentals` | Shared reference material (ranking factors, schema types, intent classification) |
+| `seo-strategy` | Maps your keyword universe, designs hub-and-spoke site architecture, builds a content calendar |
+| `seo-audit` | Fires 3 agents in parallel for technical, content, and competitive analysis |
+| `seo-gap-analysis` | Pulls GSC data, finds keywords in positions 5-20, diagnoses why they're stuck there |
+| `seo-content` | Writes SEO content with your brand voice bolted on from the start |
+| `seo-fundamentals` | Shared reference material the other skills and agents pull from |
 
-**5 Agents** that handle specific analysis tasks:
+**Agents** (the specialists that do the actual analysis):
 
-| Agent | Role |
-|-------|------|
-| `keyword-researcher` | Intent classification, competition estimation, opportunity scoring |
-| `technical-auditor` | Meta tags, schema, heading hierarchy, robots.txt, sitemap checks |
-| `content-analyzer` | Content quality scoring, readability, keyword usage, competitor comparison |
-| `competitor-scout` | Threat classification (HIGH/MEDIUM/LOW), win factor identification |
-| `on-page-optimizer` | Applies SEO fixes to local source files (meta tags, alt text, schema markup) |
+| Agent | Job |
+|-------|-----|
+| `keyword-researcher` | Classifies intent, estimates competition, scores opportunities |
+| `technical-auditor` | Checks meta tags, schema, heading hierarchy, robots.txt, sitemaps |
+| `content-analyzer` | Scores content quality, readability, keyword density, depth vs. competitors |
+| `competitor-scout` | Profiles who's ranking, classifies threat level (HIGH/MEDIUM/LOW), spots specific win factors |
+| `on-page-optimizer` | The only agent that actually touches your files. Fixes meta tags, alt text, schema markup. |
 
-**3 Slash Commands** for quick access:
+**Slash Commands:**
 
-- `/seo-plan` - Strategy planning
-- `/seo-audit` - Full site audit
-- `/seo-content` - Content creation
+- `/seo-plan` for strategy planning
+- `/seo-audit` for full site audits
+- `/seo-content` for content creation
 
-**3 Python Scripts** for GSC data processing:
+**Python Scripts** (for the GSC data pipeline):
 
-- `gap_finder.py` - Pulls ranking data, filters the gap zone, applies diagnosis
-- `competitor_intel.py` - Processes competitor SERP data into threat profiles
-- `content_planner.py` - Scores opportunities and generates a weekly content plan
+- `gap_finder.py` pulls ranking data, filters the gap zone, runs diagnosis
+- `competitor_intel.py` processes SERP data into threat profiles
+- `content_planner.py` scores opportunities, picks the top 4, generates a weekly plan
 
 ## Prerequisites
 
-**Basic usage (strategy, auditing, content):** None. The plugin works out of the box with Claude's built-in WebSearch and WebFetch.
+**Strategy, auditing, content:** Nothing. Works out of the box with WebSearch and WebFetch.
 
-**Gap analysis:** Requires Python 3.12+ and Google Search Console credentials. See `SETUP.md` for the full walkthrough.
+**Gap analysis:** Python 3.12+ and GSC credentials. See `SETUP.md` for the walkthrough.
 
-**Large-scale crawling:** Optional Apify integration via MCP. Free tier is enough for most sites.
+**Large-scale crawling:** Apify via MCP. Free tier covers most sites.
 
 ## Installation
-
-Add the plugin to your Claude Code project:
 
 ```bash
 claude plugin add /path/to/seo-toolkit
 ```
 
-Or clone it and point Claude Code at the directory:
+Or just clone it:
 
 ```bash
 git clone https://github.com/TimSimpsonJr/seo-toolkit.git
@@ -64,67 +64,62 @@ git clone https://github.com/TimSimpsonJr/seo-toolkit.git
 
 ### `/seo-plan <topic or URL>`
 
-Builds an SEO strategy from scratch. Give it a topic for a new site, or a URL for an existing one.
+Hand it a topic for a new site or a URL for an existing one.
 
 ```
 /seo-plan home automation blog
 ```
 
-This kicks off keyword research, designs a hub-and-spoke site architecture, and produces a prioritized content calendar. The `keyword-researcher` agent handles the data gathering; the skill assembles it into a strategy doc.
+This dispatches the `keyword-researcher` agent, maps out a hub-and-spoke architecture, and produces a content calendar with everything prioritized by opportunity score. For existing sites, it'll fetch and pick apart your current structure first.
 
 ```
 /seo-plan https://example.com
 ```
 
-For existing sites, it fetches and analyzes current structure before planning improvements.
-
 ### `/seo-audit <URL or local path>`
 
-Runs 3 agents in parallel (technical-auditor, content-analyzer, competitor-scout) and aggregates findings into a prioritized report.
+Fires 3 agents in parallel and stitches the results into one report.
 
 ```
 /seo-audit https://example.com
-```
-
-```
 /seo-audit ./src
 ```
 
-Findings get classified as Quick Wins (<30 min), Medium Effort (1-4 hrs), or Long-Term. After the report, you can let the `on-page-optimizer` agent auto-fix quick wins on local files.
+Findings get sorted into Quick Wins (under 30 min), Medium Effort (1-4 hrs), and Long-Term. If you're working locally, you can let `on-page-optimizer` auto-fix the quick wins right in your source files.
 
 ### `/seo-content <topic or keyword>`
 
-Creates SEO-optimized content with your brand voice baked in.
+Writes SEO content with your brand voice baked in.
 
 ```
 /seo-content best project management tools for remote teams
 ```
 
-First run checks for `brand-voice.md` in your project root. If it doesn't exist, the skill walks you through creating one (who you are, your audience, differentiators, topics you own). It also reads `voice-dna.md` for writing style rules if you have one.
+On first run, it checks for `brand-voice.md` in your project root. If there isn't one, it walks you through creating it section by section (who you are, audience, differentiators, topics you own). It'll also read `voice-dna.md` for writing style rules if you've got one.
 
-Then it validates keywords, generates a content brief, writes the piece, and runs `on-page-optimizer` for a final SEO review.
+Then it validates your keyword, builds a content brief, writes the piece, and runs the optimizer for a final check.
 
 ## Workflow Chains
 
-These commands chain together for common SEO workflows:
+The pieces snap together for 3 common patterns:
 
 **New site build:**
-`/seo-plan` produces strategy doc with keyword map and content calendar, then `/seo-content` for each planned piece.
+`/seo-plan` produces the strategy doc (keyword map, architecture, calendar), then you run `/seo-content` for each planned piece.
 
 **Existing site optimization:**
-`/seo-audit` identifies issues and quick wins, then `on-page-optimizer` applies fixes to local files.
+`/seo-audit` finds the problems and quick wins, then `on-page-optimizer` patches your local files.
 
-**Weekly content cycle (requires GSC):**
-`gap_finder.py` pulls striking-distance keywords, `competitor_intel.py` classifies threats, `content_planner.py` picks the best 4 opportunities, then `/seo-content` writes each one.
+**Weekly content cycle** (needs GSC):
+`gap_finder.py` pulls striking-distance keywords, `competitor_intel.py` classifies threats, `content_planner.py` picks the 4 best opportunities, then `/seo-content` writes each one.
 
 ## Brand Voice
 
-Content creation uses 2 files:
+Content creation pulls from 2 files:
 
-- **`voice-dna.md`** controls how things sound (tone, sentence structure, word choice)
-- **`brand-voice.md`** controls what to write and why (positioning, audience, differentiators)
+- **`voice-dna.md`** controls *how things sound* (tone, sentence structure, word choice)
+- **`brand-voice.md`** controls *what to write about and why* (positioning, audience, differentiators)
 
-Brand voice isn't a polish step. It's loaded before keyword research so that opportunities get filtered through your positioning strategy from the start.
+Brand voice gets loaded before keyword research. Opportunities are filtered through your positioning strategy from the start, not sanded down to fit after the fact.
 
 ## License
 
