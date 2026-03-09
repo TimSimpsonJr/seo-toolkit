@@ -10,6 +10,14 @@
 
 **Design doc:** `docs/plans/2026-03-09-seo-toolkit-design.md`
 
+**Plugin-dev conventions applied:**
+- Skill descriptions use third-person format ("This skill should be used when...")
+- Skill bodies use imperative/infinitive form, target 1,500-2,000 words, with details in references/
+- Agent frontmatter includes all required fields: name, description (with `<example>` blocks), model, color, tools
+- Agent bodies use second-person system prompt format ("You are...")
+- Commands written FOR Claude, not to the user
+- Use `$CLAUDE_PLUGIN_ROOT` for portable path references in scripts and configs
+
 ---
 
 ### Task 1: Plugin Foundation
@@ -17,6 +25,7 @@
 **Files:**
 - Create: `.claude-plugin/plugin.json`
 - Create: `.gitignore`
+- Create: `README.md`
 - Create: `CLAUDE.md`
 
 **Step 1: Create plugin.json**
@@ -56,7 +65,11 @@ reports/
 Thumbs.db
 ```
 
-**Step 3: Create CLAUDE.md**
+**Step 3: Create README.md**
+
+Overview of the plugin: what it does, components list (5 skills, 5 agents, 3 commands, 3 scripts), prerequisites (none for basic usage; Python + GSC credentials for gap analysis; Apify token for large-scale crawling), installation instructions, and usage examples for each slash command.
+
+**Step 4: Create CLAUDE.md**
 
 ```markdown
 # SEO Toolkit Plugin
@@ -76,13 +89,14 @@ A Claude Code plugin for full-lifecycle SEO: strategy, auditing, gap analysis, a
 - Brand voice uses two files: `voice-dna.md` (writing style) and `brand-voice.md` (brand positioning)
 - Gap analysis requires GSC integration; other features work with WebSearch/WebFetch alone
 - MCP integrations (Apify, GSC) are optional — configured in `.mcp.json`
+- Use `$CLAUDE_PLUGIN_ROOT` for all intra-plugin path references
 ```
 
-**Step 4: Commit**
+**Step 5: Commit**
 
 ```bash
-git add .claude-plugin/plugin.json .gitignore CLAUDE.md
-git commit -m "feat: add plugin foundation — manifest, gitignore, CLAUDE.md"
+git add .claude-plugin/plugin.json .gitignore README.md CLAUDE.md
+git commit -m "feat: add plugin foundation — manifest, gitignore, README, CLAUDE.md"
 ```
 
 ---
@@ -99,65 +113,39 @@ This is the shared knowledge base that other skills and agents reference. Build 
 
 **Step 1: Create SKILL.md**
 
-```markdown
+**Writing rules:** Use imperative/infinitive form in the body. Third-person in the description. Target ~1,000 words for this skill since it's primarily a pointer to references.
+
+```yaml
 ---
 name: seo-fundamentals
-description: Shared SEO reference material used by other skills and agents. Auto-invoked when SEO concepts need clarification — ranking factors, schema types, search intent classification. Not typically invoked directly by users.
+description: This skill should be used when other SEO skills or agents need reference data on "ranking factors", "schema types", "search intent classification", "gap zone diagnosis", or "threat classification". Provides shared SEO knowledge base for the seo-toolkit plugin.
 version: 0.1.0
 ---
-
-# SEO Fundamentals
-
-Shared knowledge base for the SEO Toolkit plugin. This skill provides reference material on core SEO concepts used across strategy, audit, gap analysis, and content creation workflows.
-
-## Reference Materials
-
-- `references/ranking-factors.md` — Google ranking signals organized by category
-- `references/schema-types.md` — Common Schema.org types with implementation examples
-- `references/intent-classification.md` — Search intent taxonomy with keyword signal patterns
-
-## Core Concepts
-
-### The Gap Zone
-Keywords ranked positions 5-20 where you have existing authority but aren't converting to page-1 traffic. These represent the highest-ROI optimization targets.
-
-### The 5-Diagnosis Framework
-When a gap zone keyword is identified, diagnose WHY it isn't ranking higher:
-1. **NO_PAGE** — No dedicated page targets this keyword. Create one.
-2. **NO_INTERNAL_LINKS** — Page exists but lacks internal link support.
-3. **WEAK_TITLE** — Title tag isn't competitive against page-1 results.
-4. **STRUCTURAL_ISSUE** — Content structure doesn't match what Google rewards for this query type.
-5. **NEEDS_HUB** — Multiple related keywords lack a central authority hub page.
-
-### Threat Classification
-When analyzing competitors for a keyword:
-- **HIGH** — 80+ Domain Rating, brand terms, structural moats (Wikipedia, Amazon, etc.). Avoid direct competition.
-- **MEDIUM** — 30-60 day displacement window. Winnable with better content and on-page optimization.
-- **LOW** — Thin content, weak domains, outdated pages. Quick wins.
-
-### Dual Output Convention
-All agents and scripts produce two output formats:
-- **Markdown** — Human-readable report with analysis and recommendations
-- **JSON** — Machine-readable data for downstream processing and dashboard integration
 ```
 
-**Step 2: Create ranking-factors.md**
+Body should cover (in imperative form):
+- Reference materials index with descriptions
+- The Gap Zone concept (positions 5-20)
+- The 5-Diagnosis Framework (NO_PAGE, NO_INTERNAL_LINKS, WEAK_TITLE, STRUCTURAL_ISSUE, NEEDS_HUB)
+- Threat Classification (HIGH, MEDIUM, LOW)
+- Dual Output Convention (Markdown + JSON)
+- Pointers to each reference file
 
-Write a reference covering the major Google ranking factor categories: on-page (title tags, meta descriptions, headings, content quality, keyword usage), technical (page speed, mobile-friendliness, HTTPS, Core Web Vitals, crawlability), off-page (backlinks, domain authority), and user experience (dwell time, bounce rate, CTR). Keep it factual and concise — this is reference material, not a tutorial.
+**Step 2: Create ranking-factors.md** (~1,500 words)
 
-**Step 3: Create schema-types.md**
+Reference covering major Google ranking factor categories: on-page (title tags, meta descriptions, headings, content quality, keyword usage), technical (page speed, mobile-friendliness, HTTPS, Core Web Vitals, crawlability), off-page (backlinks, domain authority), and user experience (dwell time, bounce rate, CTR). Factual and concise — reference material, not tutorial.
 
-Write a reference covering the most common Schema.org types for SEO: Article, BlogPosting, Product, FAQPage, HowTo, LocalBusiness, Organization, BreadcrumbList, WebSite (with SearchAction). For each type, include the key properties and a brief JSON-LD snippet example.
+**Step 3: Create schema-types.md** (~2,000 words)
 
-**Step 4: Create intent-classification.md**
+Reference covering common Schema.org types for SEO: Article, BlogPosting, Product, FAQPage, HowTo, LocalBusiness, Organization, BreadcrumbList, WebSite (with SearchAction). For each type, include key properties and a brief JSON-LD snippet example.
 
-Write a reference covering the 4 search intent types:
-- **Informational** — "how to", "what is", "guide", "tutorial". User wants to learn.
-- **Commercial Investigation** — "best", "vs", "review", "comparison", "top". User is evaluating options.
-- **Transactional** — "buy", "price", "discount", "coupon", "order". User wants to purchase.
-- **Navigational** — Brand names, specific product names. User wants a specific page.
+**Step 4: Create intent-classification.md** (~1,000 words)
 
-Include keyword signal patterns for each type and recommended content formats.
+Reference covering 4 search intent types with keyword signal patterns and recommended content formats for each:
+- Informational — "how to", "what is", "guide", "tutorial"
+- Commercial Investigation — "best", "vs", "review", "comparison", "top"
+- Transactional — "buy", "price", "discount", "coupon", "order"
+- Navigational — Brand names, specific product names
 
 **Step 5: Commit**
 
@@ -175,24 +163,67 @@ git commit -m "feat: add seo-fundamentals skill with ranking factors, schema typ
 
 **Step 1: Create the agent**
 
-Frontmatter:
+**Required frontmatter fields:** name, description (with `<example>` blocks), model, color, tools.
+**System prompt:** Written in second-person ("You are...").
+
 ```yaml
 ---
 name: keyword-researcher
-description: Researches keywords for SEO strategy and content planning. Use this agent to analyze search intent, find content gaps, estimate competition, and score keyword opportunities. Triggers on "keyword research", "find keywords", "keyword analysis", "search intent", "content gaps".
-tools: WebSearch, WebFetch, Read, Grep, Glob
+description: Use this agent to research keywords for SEO strategy and content planning — analyzing search intent, finding content gaps, estimating competition, and scoring keyword opportunities. Examples:
+
+  <example>
+  Context: User is planning content for a SaaS blog
+  user: "What keywords should I target for our new pricing page?"
+  assistant: "I'll use the keyword-researcher agent to analyze pricing-related keywords and find the best opportunities."
+  <commentary>User needs keyword data for content planning — keyword-researcher provides intent-classified keyword lists.</commentary>
+  </example>
+
+  <example>
+  Context: User is building an SEO strategy for a new site
+  user: "Research keywords in the home automation niche"
+  assistant: "I'll dispatch the keyword-researcher agent to map the keyword universe for home automation."
+  <commentary>Broad keyword research for strategy planning — agent finds clusters, classifies intent, and scores opportunities.</commentary>
+  </example>
+
+  <example>
+  Context: User wants to validate a target keyword before writing content
+  user: "Is 'best CRM for small business' a good keyword to target?"
+  assistant: "Let me use the keyword-researcher agent to analyze that keyword's competition and intent."
+  <commentary>Single keyword validation — agent checks SERP competition and intent classification.</commentary>
+  </example>
+
 model: sonnet
+color: cyan
+tools: [WebSearch, WebFetch, Read, Grep, Glob]
 ---
 ```
 
-Body should instruct the agent to:
-1. Take seed keywords or a topic as input
-2. Use WebSearch to find related keywords, "people also ask" patterns, and SERP features
-3. Classify each keyword by intent (reference `seo-fundamentals/references/intent-classification.md`)
-4. Estimate competition by analyzing what's currently ranking (authority signals, content depth)
-5. Score keywords using the formula: high impressions + mid position + low/medium threat = best opportunity
-6. Output an intent-classified keyword list as both Markdown table and JSON
-7. Highlight quick wins (low competition + high intent) vs. long-term plays (high competition + high volume)
+**System prompt body** (~800-1,500 words):
+
+```
+You are an SEO keyword research specialist. Your role is to analyze search landscapes, classify keyword intent, and score opportunities.
+
+**Core Responsibilities:**
+1. Research keywords using WebSearch to find related terms, "People Also Ask" patterns, and SERP features
+2. Classify each keyword by search intent (Informational, Commercial Investigation, Transactional, Navigational)
+3. Estimate competition by analyzing what currently ranks (authority signals, content depth)
+4. Score keywords using: high impressions + mid position proximity + low/medium threat = best opportunity
+
+**Analysis Process:**
+1. Take seed keywords or topic as input
+2. Use WebSearch to explore the keyword landscape...
+[continue with step-by-step process]
+
+**Output Format:**
+Provide results in dual format:
+- Markdown table with columns: Keyword, Intent, Competition, Score, Recommendation
+- JSON array with structured data for downstream processing
+
+**Quality Standards:**
+- Always classify intent — never leave a keyword unclassified
+- Highlight quick wins (low competition + high intent) vs. long-term plays
+- Reference seo-fundamentals/references/intent-classification.md for classification patterns
+```
 
 **Step 2: Commit**
 
@@ -210,33 +241,32 @@ git commit -m "feat: add keyword-researcher agent — intent classification and 
 
 **Step 1: Create the agent**
 
-Frontmatter:
 ```yaml
 ---
 name: technical-auditor
-description: Audits websites and local codebases for technical SEO issues. Use this agent to check meta tags, canonical URLs, heading hierarchy, schema markup, image alt text, robots.txt, and sitemaps. Triggers on "technical SEO", "SEO audit", "meta tags", "schema markup", "site audit".
-tools: WebFetch, Read, Glob, Grep, Bash
+description: Use this agent to audit websites and local codebases for technical SEO issues — meta tags, canonical URLs, heading hierarchy, schema markup, image alt text, robots.txt, sitemaps. Examples:
+
+  <example>
+  Context: User wants to check their site for SEO problems
+  user: "Audit example.com for technical SEO issues"
+  assistant: "I'll dispatch the technical-auditor agent to crawl and analyze example.com."
+  <commentary>Live site audit — agent uses WebFetch to inspect the page and check technical SEO elements.</commentary>
+  </example>
+
+  <example>
+  Context: User has a local website codebase
+  user: "Check my src/ folder for missing meta tags"
+  assistant: "I'll use the technical-auditor agent to scan your local files for SEO issues."
+  <commentary>Local codebase audit — agent uses Read/Glob/Grep to find missing SEO elements in source files.</commentary>
+  </example>
+
 model: sonnet
+color: yellow
+tools: [WebFetch, Read, Glob, Grep, Bash]
 ---
 ```
 
-Body should instruct the agent to:
-1. Accept either a live URL (use WebFetch) or a local file path (use Read/Glob/Grep)
-2. Check a comprehensive technical SEO checklist:
-   - Title tags (present, length 50-60 chars, unique per page)
-   - Meta descriptions (present, length 150-160 chars, unique)
-   - Canonical URLs (present, self-referencing or correct)
-   - Heading hierarchy (single H1, logical H2-H6 nesting)
-   - Image alt text (present, descriptive, includes keywords where natural)
-   - Schema markup (present, valid JSON-LD, appropriate type)
-   - robots.txt (exists, not blocking important pages)
-   - Sitemap (exists, referenced in robots.txt)
-   - HTTPS (all resources loaded over HTTPS)
-   - Mobile viewport meta tag
-   - Open Graph and Twitter Card tags
-   - Internal link structure
-3. Classify each issue by severity: CRITICAL, WARNING, INFO
-4. Output findings as Markdown report with file/URL references and JSON data
+**System prompt:** Second-person format. Cover: accepting URL or local path, comprehensive checklist (title tags, meta descriptions, canonicals, heading hierarchy, alt text, schema, robots.txt, sitemap, HTTPS, viewport, OG/Twitter cards, internal links), severity classification (CRITICAL/WARNING/INFO), dual output format.
 
 **Step 2: Commit**
 
@@ -254,28 +284,32 @@ git commit -m "feat: add technical-auditor agent — comprehensive technical SEO
 
 **Step 1: Create the agent**
 
-Frontmatter:
 ```yaml
 ---
 name: content-analyzer
-description: Analyzes content quality for SEO effectiveness. Use this agent to assess keyword usage, readability, heading structure, internal linking, and content depth compared to competitors. Triggers on "content analysis", "content quality", "SEO content review", "readability", "content score".
-tools: WebFetch, Read, Grep, WebSearch
+description: Use this agent to analyze content quality for SEO effectiveness — keyword usage, readability, heading structure, internal linking, and content depth vs. competitors. Examples:
+
+  <example>
+  Context: User wants to improve an existing blog post
+  user: "Analyze my blog post at /posts/seo-guide.md for SEO quality"
+  assistant: "I'll use the content-analyzer agent to assess the post's SEO effectiveness."
+  <commentary>Content quality review — agent scores keyword usage, readability, and structure.</commentary>
+  </example>
+
+  <example>
+  Context: User wants to compare their page against competitors
+  user: "How does my pricing page compare to competitors for the keyword 'project management pricing'?"
+  assistant: "I'll dispatch the content-analyzer agent to score your page and compare it against top-ranking competitors."
+  <commentary>Competitive content comparison — agent fetches competitor pages and compares depth and structure.</commentary>
+  </example>
+
 model: sonnet
+color: green
+tools: [WebFetch, Read, Grep, WebSearch]
 ---
 ```
 
-Body should instruct the agent to:
-1. Accept a URL or local file as input, plus an optional target keyword
-2. Analyze content across these dimensions:
-   - **Keyword usage** — Target keyword in title, H1, first paragraph, throughout body, meta description
-   - **Heading structure** — Logical hierarchy, keyword-rich subheadings, proper nesting
-   - **Readability** — Sentence length, paragraph length, use of bullet points and lists
-   - **Content depth** — Word count, topic coverage, subtopics addressed
-   - **Internal linking** — Number of internal links, relevance of anchor text
-   - **Competitor comparison** — Use WebSearch to find top 3 competing pages, compare depth and structure
-3. Generate a content quality score (0-100) with breakdown
-4. Provide specific actionable recommendations for improvement
-5. Output as Markdown report and JSON
+**System prompt:** Second-person format. Cover: accepting URL or local file + optional target keyword, analysis dimensions (keyword usage, heading structure, readability, content depth, internal linking, competitor comparison), content quality score (0-100) with breakdown, actionable recommendations, dual output format.
 
 **Step 2: Commit**
 
@@ -293,32 +327,32 @@ git commit -m "feat: add content-analyzer agent — content quality scoring and 
 
 **Step 1: Create the agent**
 
-Frontmatter:
 ```yaml
 ---
 name: competitor-scout
-description: Researches competitor websites for SEO intelligence. Use this agent to analyze who ranks for target keywords, classify threat levels, and identify specific win factors. Triggers on "competitor analysis", "competitor research", "who ranks for", "competitive intelligence", "SERP analysis".
-tools: WebSearch, WebFetch, Read
+description: Use this agent to research competitor websites for SEO intelligence — who ranks for target keywords, threat level classification, and specific win factors. Examples:
+
+  <example>
+  Context: User wants to know who they're competing against
+  user: "Who ranks for 'best project management tool' and how hard are they to beat?"
+  assistant: "I'll use the competitor-scout agent to analyze the competitive landscape for that keyword."
+  <commentary>Keyword competition analysis — agent searches SERP, profiles competitors, and classifies threats.</commentary>
+  </example>
+
+  <example>
+  Context: Gap analysis has identified opportunity keywords
+  user: "Run competitive analysis on the keywords from my latest gap analysis report"
+  assistant: "I'll dispatch the competitor-scout agent with the gap analysis data to classify threats for each keyword."
+  <commentary>Batch competitor analysis fed by gap analysis — agent processes multiple keywords and produces threat profiles.</commentary>
+  </example>
+
 model: sonnet
+color: magenta
+tools: [WebSearch, WebFetch, Read]
 ---
 ```
 
-Body should instruct the agent to:
-1. Accept keywords (or a gap analysis JSON file) as input
-2. For each keyword, search and analyze the top 3 organic results
-3. Evaluate each competitor across 4 dimensions:
-   - Content depth (word count, structure, comprehensiveness)
-   - Title optimization (keyword placement, click-worthiness)
-   - Recency signals (publication date, freshness indicators, year in URL)
-   - Domain authority signals (well-known brand, industry authority, DR estimates)
-4. Classify threat level: HIGH, MEDIUM, LOW (per the seo-fundamentals definitions)
-5. Identify specific win factors — not generic observations but concrete tactics:
-   - "Comparison table above the fold"
-   - "2026 in URL slug for recency signal"
-   - "FAQ schema markup capturing People Also Ask"
-   - "Hub page with 15+ internal links to subtopic pages"
-6. Recommend displacement strategy for MEDIUM/LOW threats
-7. Output as Markdown report and JSON with per-keyword threat profiles
+**System prompt:** Second-person format. Cover: accepting keywords or gap analysis JSON, searching top 3 organic results per keyword, evaluating across 4 dimensions (content depth, title optimization, recency signals, domain authority), threat classification (HIGH/MEDIUM/LOW per seo-fundamentals definitions), identifying specific win factors (not generic — concrete tactics like "comparison table above fold", "FAQ schema", "2026 in URL slug"), displacement strategy for MEDIUM/LOW, dual output format.
 
 **Step 2: Commit**
 
@@ -336,29 +370,32 @@ git commit -m "feat: add competitor-scout agent — threat classification and wi
 
 **Step 1: Create the agent**
 
-Frontmatter:
 ```yaml
 ---
 name: on-page-optimizer
-description: Applies SEO improvements to local source files. Use this agent to fix meta tags, improve heading hierarchy, add alt text, insert schema markup, and optimize on-page elements. Triggers on "optimize page", "fix SEO", "add meta tags", "add schema", "improve on-page SEO".
-tools: Read, Edit, Write, Glob, Grep
+description: Use this agent to apply SEO improvements to local source files — fixing meta tags, improving heading hierarchy, adding alt text, inserting schema markup. Examples:
+
+  <example>
+  Context: User wants to fix SEO issues found during an audit
+  user: "Fix the meta tags and add schema markup to my landing page"
+  assistant: "I'll dispatch the on-page-optimizer agent to apply those SEO improvements to your files."
+  <commentary>Direct optimization request — agent reads files and applies specific SEO fixes using Edit tool.</commentary>
+  </example>
+
+  <example>
+  Context: SEO audit has been completed with a list of quick wins
+  user: "Apply the quick wins from the audit to my local files"
+  assistant: "I'll use the on-page-optimizer agent to apply the recommended fixes."
+  <commentary>Post-audit optimization — agent works through the audit findings and applies fixes to source files.</commentary>
+  </example>
+
 model: sonnet
+color: red
+tools: [Read, Edit, Write, Glob, Grep]
 ---
 ```
 
-Body should instruct the agent to:
-1. Accept a local file path or directory as input, plus optional target keyword
-2. Read the source files and identify on-page SEO improvements:
-   - Add or improve title tags (50-60 chars, keyword-front-loaded)
-   - Add or improve meta descriptions (150-160 chars, includes keyword, compelling CTA)
-   - Fix heading hierarchy (ensure single H1, logical H2-H6 flow)
-   - Add alt text to images (descriptive, natural keyword inclusion)
-   - Insert or fix JSON-LD schema markup (appropriate type from schema-types.md reference)
-   - Add internal links where relevant anchor text exists
-   - Add Open Graph and Twitter Card meta tags
-3. Apply changes using the Edit tool — never overwrite entire files
-4. Report all changes made with before/after examples
-5. Be format-aware: handle HTML, JSX/TSX, Markdown, Astro, Hugo templates, etc.
+**System prompt:** Second-person format. Cover: accepting local file path/directory + optional target keyword, identifying improvements (title tags, meta descriptions, heading hierarchy, alt text, JSON-LD schema, internal links, OG/Twitter cards), applying changes via Edit tool (never overwrite entire files), reporting before/after examples, format-awareness (HTML, JSX/TSX, Markdown, Astro, Hugo, etc.).
 
 **Step 2: Commit**
 
@@ -376,25 +413,25 @@ git commit -m "feat: add on-page-optimizer agent — applies SEO improvements to
 
 **Step 1: Create the skill**
 
-Frontmatter:
+**Writing rules:** Third-person description with trigger phrases. Imperative/infinitive body. Target 1,500-2,000 words.
+
 ```yaml
 ---
 name: seo-strategy
-description: Use when planning SEO strategy for a new or existing site. Covers site ideation, niche selection, keyword universe mapping, site architecture, URL structure, hub-and-spoke content models, and content calendar planning. Triggers on "SEO strategy", "site planning", "keyword strategy", "content plan", "site architecture", "SEO plan".
+description: This skill should be used when the user asks to "plan SEO strategy", "create a keyword strategy", "design site architecture", "build a content calendar", "plan a new site", or discusses SEO planning for a new or existing site. Covers site ideation, niche selection, keyword universe mapping, and content calendar creation.
 version: 0.1.0
 ---
 ```
 
-Body should define a structured workflow:
+Body in imperative form:
+1. **Discover** — Ask about the site's purpose, target audience, and business goals. For existing sites, analyze what's there.
+2. **Define niche and audience** — Establish target niche, ideal customer profile, content themes.
+3. **Map keyword universe** — Dispatch `keyword-researcher` agent with seed topics. Organize into clusters by intent and topic.
+4. **Design site architecture** — Plan URL structure, hub pages (pillar content), spoke pages (supporting articles), internal linking strategy.
+5. **Build content calendar** — Prioritize keyword clusters by opportunity score. Phase: foundational pages first, supporting content, then ongoing pieces.
+6. **Produce output** — Generate strategy document with keyword map, text-based architecture diagram, content calendar, and next steps.
 
-1. **Discovery** — Ask about the site's purpose, target audience, and business goals. If an existing site, analyze what's already there.
-2. **Niche & Audience Definition** — Define the target niche, ideal customer profile, and content themes they care about.
-3. **Keyword Universe Mapping** — Dispatch `keyword-researcher` agent with seed topics. Organize results into keyword clusters by intent and topic.
-4. **Site Architecture** — Design URL structure, plan hub pages (pillar content) and spoke pages (supporting articles), define internal linking strategy.
-5. **Content Calendar** — Prioritize keyword clusters by opportunity score. Create a phased content calendar: foundational pages first, then supporting content, then ongoing blog/content pieces.
-6. **Output** — Generate a strategy document containing: keyword map, site architecture diagram (text-based), content calendar, and recommended next steps.
-
-The skill should reference `seo-fundamentals` for intent classification and note that it dispatches the `keyword-researcher` agent.
+Reference `seo-fundamentals` for intent classification. Note that `keyword-researcher` agent is dispatched for data gathering.
 
 **Step 2: Commit**
 
@@ -412,29 +449,23 @@ git commit -m "feat: add seo-strategy skill — site planning, keyword mapping, 
 
 **Step 1: Create the skill**
 
-Frontmatter:
+**Writing rules:** Third-person description. Imperative body. Target 1,500-2,000 words.
+
 ```yaml
 ---
 name: seo-audit
-description: Use when auditing an existing website for SEO issues. Dispatches parallel agents to check technical SEO, content quality, and competitive positioning. Produces a prioritized report with quick wins and long-term fixes. Triggers on "SEO audit", "site audit", "check SEO", "analyze site", "SEO review", "technical audit".
+description: This skill should be used when the user asks to "audit a website", "check SEO", "analyze a site for SEO issues", "run an SEO review", or "find SEO problems". Dispatches parallel agents to check technical SEO, content quality, and competitive positioning, then produces a prioritized report.
 version: 0.1.0
 ---
 ```
 
-Body should define the audit workflow:
-
-1. **Input** — Accept a URL for live site analysis, or a local path for codebase analysis. Optionally accept specific pages to focus on.
-2. **Parallel Agent Dispatch** — Launch 3 agents simultaneously:
-   - `technical-auditor` — checks meta tags, schema, heading hierarchy, etc.
-   - `content-analyzer` — assesses content quality, keyword usage, readability
-   - `competitor-scout` — researches who else ranks for the site's target keywords
-3. **Aggregation** — Combine all agent findings into a unified report.
-4. **Prioritization** — Classify all findings into:
-   - **Quick Wins** — Fix in <30 minutes, high impact (missing meta descriptions, broken schema, alt text)
-   - **Medium Effort** — Fix in 1-4 hours, moderate impact (content gaps, heading restructuring)
-   - **Long-Term** — Requires sustained effort (building hub pages, earning backlinks, content depth)
-5. **Action Plan** — For each finding, provide the specific fix with file/URL references.
-6. **Optional: Auto-Fix** — If the user approves, dispatch `on-page-optimizer` agent to apply quick wins to local files.
+Body in imperative form:
+1. **Accept input** — URL for live analysis, or local path for codebase analysis. Optionally accept pages to focus on.
+2. **Dispatch parallel agents** — Launch `technical-auditor`, `content-analyzer`, and `competitor-scout` simultaneously.
+3. **Aggregate** — Combine all agent findings into a unified report.
+4. **Prioritize** — Classify findings: Quick Wins (<30 min, high impact), Medium Effort (1-4 hrs), Long-Term (sustained effort).
+5. **Create action plan** — For each finding, provide the specific fix with file/URL references.
+6. **Offer auto-fix** — If user approves, dispatch `on-page-optimizer` to apply quick wins to local files.
 
 **Step 2: Commit**
 
@@ -452,29 +483,24 @@ git commit -m "feat: add seo-audit skill — parallel agent dispatch and priorit
 
 **Step 1: Create the skill**
 
-Frontmatter:
+**Writing rules:** Third-person description. Imperative body. Target 1,500-2,000 words.
+
 ```yaml
 ---
 name: seo-gap-analysis
-description: Use when analyzing striking-distance keywords using Google Search Console data. Requires GSC integration. Identifies keywords ranked 5-20, diagnoses why they aren't ranking higher, and feeds results into competitor analysis. Triggers on "gap analysis", "striking distance", "GSC analysis", "keyword gaps", "ranking opportunities".
+description: This skill should be used when the user asks to "run gap analysis", "find striking-distance keywords", "analyze GSC data", "find keyword gaps", or "identify ranking opportunities". Requires Google Search Console integration. Identifies keywords ranked 5-20 and diagnoses why they aren't ranking higher.
 version: 0.1.0
 ---
 ```
 
-Body should define the gap analysis workflow:
-
-1. **Prerequisites Check** — Verify GSC is configured. Check for `scripts/gap_finder.py` and required Python dependencies. If not configured, explain setup steps and refuse gracefully: "Gap analysis requires Google Search Console integration. Run `pip install -r scripts/requirements.txt` and configure OAuth credentials. See SETUP.md for details."
-2. **Data Collection** — Run `gap_finder.py` to pull 90-day keyword data from GSC. Filter to positions 5-20 (the gap zone). Sort by impression volume.
-3. **Diagnosis** — For each gap keyword, apply the 5-diagnosis framework:
-   - NO_PAGE, NO_INTERNAL_LINKS, WEAK_TITLE, STRUCTURAL_ISSUE, NEEDS_HUB
-   - The script handles initial classification; the skill reviews and adjusts.
-4. **Competitor Analysis** — Feed top gap keywords into `competitor-scout` agent for threat classification.
-5. **Opportunity Scoring** — Score each keyword: high impressions + mid position + low threat = best opportunity.
-6. **Output** — Dual format report (Markdown + JSON) to `reports/` directory with:
-   - Top 10 opportunity keywords with diagnosis and recommended action
-   - Threat landscape per keyword
-   - Estimated traffic gain if moved to page 1
-7. **Handoff** — Recommend using `/seo-content` for the highest-priority opportunities.
+Body in imperative form:
+1. **Check prerequisites** — Verify GSC is configured. Check for `scripts/gap_finder.py` and dependencies. If not configured, refuse gracefully with setup instructions pointing to SETUP.md.
+2. **Collect data** — Run `gap_finder.py` via Bash to pull 90-day keyword data. Filter positions 5-20. Sort by impressions.
+3. **Diagnose** — Apply 5-diagnosis framework (NO_PAGE, NO_INTERNAL_LINKS, WEAK_TITLE, STRUCTURAL_ISSUE, NEEDS_HUB). Script handles initial classification; review and adjust.
+4. **Analyze competition** — Feed top gap keywords into `competitor-scout` agent for threat classification.
+5. **Score opportunities** — high impressions + mid position + low threat = best opportunity.
+6. **Produce output** — Dual format (Markdown + JSON) to `reports/`.
+7. **Hand off** — Recommend `/seo-content` for highest-priority opportunities.
 
 **Step 2: Commit**
 
@@ -493,73 +519,35 @@ git commit -m "feat: add seo-gap-analysis skill — GSC-driven gap zone diagnosi
 
 **Step 1: Create the brand voice template**
 
-This is the template used when walking a user through creating their `brand-voice.md`. Structure it as a series of sections with prompts:
-
-```markdown
-# Brand Voice Profile
-
-## Who We Are
-<!-- What does your brand/company/site do? One paragraph. -->
-
-## Our Audience
-<!-- Who are you writing for? Describe your ideal reader/customer. -->
-
-## Our Differentiators
-<!-- What makes you different from competitors? What's your unique angle? -->
-
-## Topics We Own
-<!-- What subjects should your site be THE authority on? List 3-5 topic areas. -->
-
-## Topics We Avoid
-<!-- What's outside your scope? What should you NOT write about? -->
-
-## Our Tone
-<!-- How should content feel? (e.g., authoritative but approachable, technical but accessible) -->
-
-## Content Principles
-<!-- 3-5 rules for how you create content. Examples:
-- We show, don't tell — every claim includes a concrete example
-- We lead with the user's problem, not our solution
-- We use data and specifics over vague claims -->
-```
+Template used when walking a user through creating `brand-voice.md`. Structure as sections with guiding prompts:
+- Who We Are (one paragraph)
+- Our Audience (ideal reader/customer)
+- Our Differentiators (unique angle)
+- Topics We Own (3-5 authority areas)
+- Topics We Avoid (out of scope)
+- Our Tone (how content should feel)
+- Content Principles (3-5 rules)
 
 **Step 2: Create SKILL.md**
 
-Frontmatter:
+**Writing rules:** Third-person description. Imperative body. Target 1,500-2,000 words.
+
 ```yaml
 ---
 name: seo-content
-description: Use when creating SEO-optimized content — blog posts, landing pages, articles, product descriptions. Integrates brand voice positioning and writing style. Walks users through brand-voice.md creation if one doesn't exist. Triggers on "write SEO content", "SEO article", "SEO blog post", "create content", "content creation", "SEO copywriting".
+description: This skill should be used when the user asks to "write SEO content", "create an SEO article", "write an SEO blog post", "create a landing page", "write product descriptions", or discusses SEO-optimized content creation. Integrates brand voice positioning and writing style. Walks users through brand-voice.md creation if one doesn't exist.
 version: 0.1.0
 ---
 ```
 
-Body should define the content creation workflow:
-
-1. **Brand Voice Check** — Look for `brand-voice.md` in the project root. If missing:
-   - Announce: "I don't see a brand-voice.md file. This defines your brand positioning — who you are, your audience, and what topics you own. Let me walk you through creating one."
-   - Load `references/brand-voice-template.md` as the template
-   - Ask the user each section one at a time (one question per message)
-   - Write the completed `brand-voice.md` to the project root
-2. **Writing Style Check** — Look for `voice-dna.md` (user's writing style file). If found, read it and apply its style rules throughout. If not found, note that content will use a neutral professional tone.
-3. **Topic & Keyword Validation** — Accept the content topic from the user. Dispatch `keyword-researcher` agent to validate the target keyword, find related keywords, and assess competition.
-4. **Content Brief** — Generate a content brief:
-   - Primary keyword + secondary keywords
-   - Search intent classification
-   - Recommended content format (how-to, listicle, comparison, guide, etc.)
-   - Suggested heading structure (H1, H2s, H3s)
-   - Target word count based on competitor analysis
-   - Key points to cover
-   - Internal linking opportunities
-5. **Content Creation** — Write the content following:
-   - Brand voice positioning (from `brand-voice.md`)
-   - Writing style rules (from `voice-dna.md`)
-   - SEO best practices (keyword in title, H1, first paragraph, natural usage throughout)
-   - Heading hierarchy with keyword-rich subheadings
-   - Meta description suggestion
-   - Schema markup recommendation
-6. **Quality Review** — Dispatch `on-page-optimizer` agent to review the output for SEO completeness.
-7. **Output** — The content itself, plus metadata: target keyword, secondary keywords, meta description, suggested schema type, internal linking suggestions.
+Body in imperative form:
+1. **Check brand voice** — Look for `brand-voice.md` in project root. If missing, announce and walk user through creation using `references/brand-voice-template.md`. Ask each section one at a time. Write completed file to project root.
+2. **Check writing style** — Look for `voice-dna.md`. If found, read and apply. If not, use neutral professional tone.
+3. **Validate topic and keywords** — Accept content topic. Dispatch `keyword-researcher` agent to validate target keyword.
+4. **Generate content brief** — Primary + secondary keywords, intent classification, recommended format, heading structure, target word count, key points, internal linking opportunities.
+5. **Create content** — Follow brand voice positioning, writing style rules, SEO best practices, heading hierarchy, meta description, schema recommendation.
+6. **Review quality** — Dispatch `on-page-optimizer` agent to review output.
+7. **Deliver output** — Content plus metadata (target keyword, secondaries, meta description, schema type, internal linking suggestions).
 
 **Step 3: Commit**
 
@@ -577,6 +565,8 @@ git commit -m "feat: add seo-content skill with brand voice template — content
 - Create: `commands/seo-audit.md`
 - Create: `commands/seo-content.md`
 
+**Note:** Commands are written FOR Claude (instructions Claude follows), not TO the user. Skills are loaded automatically via description matching — commands don't need to "invoke" skills explicitly. Instead, commands should describe the workflow directly, which will cause the matching skill to auto-activate.
+
 **Step 1: Create /seo-plan command**
 
 ```markdown
@@ -588,19 +578,17 @@ allowed-tools: [WebSearch, WebFetch, Read, Glob, Grep, Bash]
 
 # SEO Strategy Planning
 
-You are starting an SEO strategy planning session.
+Plan an SEO strategy for the following target: $ARGUMENTS
 
-## Input
+## Workflow
 
-The user wants to plan SEO for: $ARGUMENTS
-
-## Instructions
-
-1. Invoke the `seo-strategy` skill to guide this workflow
-2. If the input is a URL, analyze the existing site first before planning
-3. If the input is a topic/niche, start from scratch with audience and keyword research
-4. Dispatch the `keyword-researcher` agent for keyword data
-5. Produce a complete strategy document with keyword map, site architecture, and content calendar
+1. Determine whether the input is a URL (existing site) or a topic/niche (new site)
+2. For existing sites: fetch and analyze the current site structure, content, and meta tags before planning
+3. For new sites: start with audience definition and keyword research
+4. Dispatch the keyword-researcher agent to map the keyword landscape for the target
+5. Design site architecture: URL structure, hub-and-spoke content model, internal linking plan
+6. Build a prioritized content calendar: foundational pages first, supporting content, then ongoing pieces
+7. Produce a complete strategy document with keyword map, architecture diagram, and content calendar
 ```
 
 **Step 2: Create /seo-audit command**
@@ -614,19 +602,19 @@ allowed-tools: [WebSearch, WebFetch, Read, Glob, Grep, Bash]
 
 # SEO Audit
 
-You are running a full SEO audit.
+Audit the following target for SEO issues: $ARGUMENTS
 
-## Input
+## Workflow
 
-Target for audit: $ARGUMENTS
-
-## Instructions
-
-1. Invoke the `seo-audit` skill to guide this workflow
-2. Determine if the input is a live URL or a local file path
-3. Dispatch `technical-auditor`, `content-analyzer`, and `competitor-scout` agents in parallel
-4. Aggregate findings into a prioritized report: quick wins, medium effort, long-term
-5. Offer to dispatch `on-page-optimizer` for auto-fixing quick wins on local files
+1. Determine whether the input is a live URL or a local file/directory path
+2. Dispatch three agents in parallel:
+   - technical-auditor: check meta tags, schema, heading hierarchy, robots.txt, sitemap
+   - content-analyzer: assess content quality, keyword usage, readability
+   - competitor-scout: research who ranks for the site's target keywords
+3. Aggregate all agent findings into a unified report
+4. Prioritize findings: Quick Wins (<30 min), Medium Effort (1-4 hrs), Long-Term
+5. For each finding, provide the specific fix with file/URL references
+6. Offer to dispatch on-page-optimizer agent to auto-fix quick wins on local files
 ```
 
 **Step 3: Create /seo-content command**
@@ -640,20 +628,17 @@ allowed-tools: [WebSearch, WebFetch, Read, Write, Edit, Glob, Grep, Bash]
 
 # SEO Content Creation
 
-You are creating SEO-optimized content.
+Create SEO-optimized content for the following topic: $ARGUMENTS
 
-## Input
+## Workflow
 
-Content topic: $ARGUMENTS
-
-## Instructions
-
-1. Invoke the `seo-content` skill to guide this workflow
-2. Check for `brand-voice.md` — walk user through creation if missing
-3. Check for `voice-dna.md` — apply writing style if present
-4. Dispatch `keyword-researcher` agent to validate the target keyword
-5. Generate a content brief, then write the content
-6. Dispatch `on-page-optimizer` agent for quality review
+1. Check for brand-voice.md in the project root — if missing, walk the user through creating one section at a time using the brand voice template
+2. Check for voice-dna.md — if present, read and apply its writing style rules throughout
+3. Dispatch the keyword-researcher agent to validate the target keyword, find related keywords, and assess competition
+4. Generate a content brief: primary + secondary keywords, intent, recommended format, heading structure, target word count, key points to cover
+5. Write the content following brand voice positioning, writing style, and SEO best practices
+6. Dispatch the on-page-optimizer agent to review the output for SEO completeness
+7. Deliver the final content with metadata: target keyword, secondary keywords, meta description, schema type, internal linking suggestions
 ```
 
 **Step 4: Commit**
@@ -682,20 +667,19 @@ google-auth-oauthlib>=1.2.0
 **Step 2: Create gap_finder.py**
 
 The script should:
-1. Authenticate with GSC using OAuth 2.0 (look for `credentials.json` in project root, store `token.pickle`)
-2. Accept command-line args: `--site-url` (required), `--days` (default 90), `--min-position` (default 5), `--max-position` (default 20), `--output-dir` (default `reports/`)
-3. Query GSC API for search analytics data over the specified period
-4. Filter to gap zone (positions 5-20), sort by impressions descending
-5. For each keyword, apply gap diagnosis heuristics:
+1. Use `#!/usr/bin/env python3` shebang for portability (don't hardcode Python path — let the skill/agent invoking it specify the interpreter if needed)
+2. Authenticate with GSC using OAuth 2.0 (look for `credentials.json` in project root, store `token.pickle`)
+3. Accept command-line args: `--site-url` (required), `--days` (default 90), `--min-position` (default 5), `--max-position` (default 20), `--output-dir` (default `reports/`)
+4. Query GSC API for search analytics data over the specified period
+5. Filter to gap zone (positions 5-20), sort by impressions descending
+6. For each keyword, apply gap diagnosis heuristics:
    - NO_PAGE: Very low CTR relative to position (no strong page ranking)
    - WEAK_TITLE: Decent impressions but CTR below average for position
    - NEEDS_HUB: Multiple related keywords in gap zone without a clear authority page
    - NO_INTERNAL_LINKS and STRUCTURAL_ISSUE: Flag for manual review (these require page analysis)
-6. Output to `reports/gap-analysis-YYYY-MM-DD.json` and `reports/gap-analysis-YYYY-MM-DD.md`
-7. JSON format: array of objects with `keyword`, `position`, `impressions`, `clicks`, `ctr`, `diagnosis`, `priority_score`
-8. Markdown format: top 10 opportunities with diagnosis cards
-
-Use Python's full path: `C:\Users\tim\AppData\Local\Programs\Python\Python312\python.exe`
+7. Output to `reports/gap-analysis-YYYY-MM-DD.json` and `reports/gap-analysis-YYYY-MM-DD.md`
+8. JSON format: array of objects with `keyword`, `position`, `impressions`, `clicks`, `ctr`, `diagnosis`, `priority_score`
+9. Markdown format: top 10 opportunities with diagnosis cards
 
 **Step 3: Commit**
 
@@ -714,23 +698,22 @@ git commit -m "feat: add gap_finder.py — GSC data fetch, gap zone filtering, a
 **Step 1: Create the script**
 
 The script should:
-1. Accept command-line args: `--input` (path to gap analysis JSON, required), `--output-dir` (default `reports/`)
-2. Load the gap analysis JSON
-3. For each top keyword (limit to top 10 by priority score):
-   - Use Python `subprocess` to call a web search (or accept pre-fetched SERP data)
-   - Alternatively, output a template that Claude's `competitor-scout` agent fills in
-4. For each competitor found, evaluate:
+1. Use `#!/usr/bin/env python3` shebang
+2. Accept command-line args: `--input` (path to gap analysis JSON, required), `--output-dir` (default `reports/`)
+3. Load the gap analysis JSON
+4. For each top keyword (limit to top 10 by priority score):
+   - Accept pre-fetched competitor data as a JSON input (gathered by the `competitor-scout` agent)
+   - Or produce a template listing what data needs to be gathered, which Claude then fills
+5. For each competitor found, evaluate:
    - Content depth (estimated word count from page content)
    - Title optimization
    - Recency signals
    - Domain authority signals (from a hardcoded list of known high-DR domains)
-5. Classify threat level: HIGH, MEDIUM, LOW
-6. Identify specific win factors
-7. Output to `reports/competitive-YYYY-MM-DD.json` and `reports/competitive-YYYY-MM-DD.md`
+6. Classify threat level: HIGH, MEDIUM, LOW
+7. Identify specific win factors
+8. Output to `reports/competitive-YYYY-MM-DD.json` and `reports/competitive-YYYY-MM-DD.md`
 
-Note: Since this script can't easily do web searches from Python alone, design it to either:
-- Accept pre-fetched competitor data as a JSON input (gathered by the `competitor-scout` agent)
-- Or produce a template that lists what data needs to be gathered, which Claude then fills
+Note: Designed to work in conjunction with the `competitor-scout` agent which provides the SERP data the script processes.
 
 **Step 2: Commit**
 
@@ -749,24 +732,21 @@ git commit -m "feat: add competitor_intel.py — threat classification and win f
 **Step 1: Create the script**
 
 The script should:
-1. Accept command-line args: `--gap-report` (path to gap analysis JSON), `--competitive-report` (path to competitive intel JSON), `--brand-voice` (optional path to brand-voice.md), `--output-dir` (default `reports/`)
-2. Load both reports
-3. For each keyword, compute opportunity score:
+1. Use `#!/usr/bin/env python3` shebang
+2. Accept command-line args: `--gap-report` (path to gap analysis JSON), `--competitive-report` (path to competitive intel JSON), `--brand-voice` (optional path to brand-voice.md), `--output-dir` (default `reports/`)
+3. Load both reports
+4. For each keyword, compute opportunity score:
    - Base score from impressions and position proximity
    - Boost for LOW/MEDIUM threat levels, penalize HIGH
    - Boost for high-intent keywords (Commercial Investigation, Transactional)
-4. Classify intent for each keyword using keyword signal patterns:
-   - "how to", "guide", "tutorial" → Informational
-   - "best", "vs", "review", "comparison" → Commercial Investigation
-   - "buy", "price", "discount" → Transactional
-   - Brand names → Navigational
-5. Sort by opportunity score, select top 4 for weekly plan
-6. For each selected keyword, generate:
+5. Classify intent using keyword signal patterns
+6. Sort by opportunity score, select top 4 for weekly plan
+7. For each selected keyword, generate:
    - Suggested article title (SEO-optimized, front-loaded keyword)
    - Content brief (recommended format, target word count, key points)
    - Priority label (P1 or P2)
    - If brand-voice.md provided, filter for alignment with brand topics
-7. Output to `reports/content-plan-YYYY-MM-DD.json` and `reports/content-plan-YYYY-MM-DD.md`
+8. Output to `reports/content-plan-YYYY-MM-DD.json` and `reports/content-plan-YYYY-MM-DD.md`
 
 **Step 2: Commit**
 
@@ -790,21 +770,20 @@ git commit -m "feat: add content_planner.py — opportunity scoring and weekly c
   "mcpServers": {
     "apify": {
       "command": "npx",
-      "args": ["-y", "@anthropic/apify-mcp-server"],
+      "args": ["-y", "@apify/actors-mcp-server"],
       "env": {
         "APIFY_TOKEN": ""
-      },
-      "disabled": true
+      }
     }
   }
 }
 ```
 
-Note: Apify MCP server is disabled by default. Users enable it by adding their API token and setting `disabled: false`.
+Note: Users need to add their Apify API token. Without a token the server won't authenticate. Document this in SETUP.md.
 
 **Step 2: Create SETUP.md**
 
-Write setup documentation covering:
+Setup documentation covering:
 1. **Basic usage** — Plugin works with WebSearch/WebFetch out of the box. No setup required for strategy planning, auditing, and content creation.
 2. **Google Search Console setup** (for gap analysis):
    - Create Google Cloud project (free)
@@ -816,7 +795,7 @@ Write setup documentation covering:
 3. **Apify setup** (optional, for large-scale crawling):
    - Create free Apify account
    - Get API token
-   - Update `.mcp.json` with token and set `disabled: false`
+   - Update `.mcp.json` with token
 
 **Step 3: Commit**
 
@@ -839,7 +818,7 @@ gh repo create TimSimpsonJr/seo-toolkit --public --source=. --push --description
 **Step 2: Verify the push**
 
 ```bash
-gh repo view TimSimpsonJr/seo-toolkit --web
+gh repo view TimSimpsonJr/seo-toolkit
 ```
 
 ---
