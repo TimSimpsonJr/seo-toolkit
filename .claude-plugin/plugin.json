@@ -1,0 +1,10 @@
+{
+  "name": "seo-toolkit",
+  "description": "Full-lifecycle SEO plugin: strategy and planning, site auditing and optimization, gap analysis, and SEO-optimized content creation with brand voice integration",
+  "version": "0.1.0",
+  "author": {
+    "name": "Tim Simpson"
+  },
+  "license": "MIT",
+  "keywords": ["seo", "content-strategy", "keyword-research", "site-audit", "gap-analysis", "brand-voice"]
+}

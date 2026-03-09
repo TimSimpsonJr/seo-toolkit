@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.env
+
+# GSC credentials
+token.pickle
+credentials.json
+
+# Reports (generated output)
+reports/
+
+# OS
+.DS_Store
+Thumbs.db
